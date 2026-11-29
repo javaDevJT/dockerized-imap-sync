@@ -74,6 +74,8 @@ jobs:
         if: steps.scope.outputs.deps == 'true'
         id: container_build_pr
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
         with:
           platforms: linux/amd64
           outputs: ${{ steps.container_security_pr.outputs.exporter }}
