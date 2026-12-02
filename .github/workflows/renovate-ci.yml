@@ -44,7 +44,7 @@ jobs:
       - name: Scan source for secrets with Gitleaks
         if: steps.scope.outputs.deps == 'true' || steps.scope.outputs.setup == 'true'
         uses: ./.github/actions/gitleaks
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         if: steps.scope.outputs.setup == 'true'
         with:
           node-version: '24.22.3'
