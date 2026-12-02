@@ -45,6 +45,8 @@ RUN apk add --no-cache --force-non-repository /tmp/zlib-ng-compat.apk \
     && apk del zlib \
     && apk upgrade --no-cache \
     && apk add --no-cache --force-non-repository \
+        'libcrypto3>=3.5.9-r2' \
+        'libssl3>=3.5.9-r2' \
         bash \
         ca-certificates \
         coreutils \
