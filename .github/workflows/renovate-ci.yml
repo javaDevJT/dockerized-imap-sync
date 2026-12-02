@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         if: steps.scope.outputs.setup == 'true'
         with:
-          node-version: '24.22.3'
+          node-version: '26.13.1'
           package-manager-cache: false
       - name: Validate the Renovate configuration
         if: steps.scope.outputs.setup == 'true'
