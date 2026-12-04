@@ -24,7 +24,7 @@ jobs:
       ((github.actor == 'javaDevJT' && github.event.pull_request.user.login == 'javaDevJT') ||
        (github.actor == 'quarterback-ci[bot]' && github.event.pull_request.user.id == 341165314) ||
        (github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.user.id == 49699333))
-    runs-on: truenas-dockerized-imap-sync-storage-6g
+    runs-on: truenas-dockerized-imap-sync-storage-8g
     timeout-minutes: 60
     permissions:
       contents: read
@@ -99,7 +99,7 @@ jobs:
 
   docker:
     if: github.repository == 'javaDevJT/dockerized-imap-sync' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request_target'
-    runs-on: truenas-dockerized-imap-sync-storage-6g
+    runs-on: truenas-dockerized-imap-sync-storage-8g
     permissions:
       contents: read
       packages: write
