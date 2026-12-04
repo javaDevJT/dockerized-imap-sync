@@ -21,7 +21,7 @@ jobs:
       ((github.event_name == 'pull_request_target' &&
         github.event.pull_request.head.repo.id == github.event.repository.id) ||
        (github.event_name == 'push' && github.ref == 'refs/heads/chore/renovate-private-runner'))
-    runs-on: truenas-dockerized-imap-sync-storage-6g
+    runs-on: truenas-dockerized-imap-sync-storage-8g
     timeout-minutes: 60
     steps:
       - name: Select the dependency verification scope
