@@ -57,15 +57,9 @@ jobs:
         run: ci-storage-efficiency start
       - name: Set up Buildx on the private BuildKit service
         if: steps.scope.outputs.deps == 'true'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+        uses: javaDevJT/actions-commons/actions/setup-private-buildkit@main
         with:
-          cache-binary: false
-          driver: remote
-          endpoint: tcp://buildkit:1234
-          driver-opts: |
-            cacert=/run/buildkit/tls/ca.pem
-            cert=/run/buildkit/tls/client.pem
-            key=/run/buildkit/tls/client.key
+          profile: remote-tls
       - name: Prepare local OCI candidate
         if: steps.scope.outputs.deps == 'true'
         id: container_security_pr
