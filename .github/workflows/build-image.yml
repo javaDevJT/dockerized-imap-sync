@@ -44,17 +44,16 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Scan source for secrets with Gitleaks
-        uses: ./.github/actions/gitleaks
-      - name: Set up Buildx on the private BuildKit service
-        uses: docker/setup-buildx-action@v4
+        uses: javaDevJT/actions-commons/actions/gitleaks@main
         with:
-          cache-binary: false
-          driver: remote
-          endpoint: tcp://buildkit:1234
-          driver-opts: |
-            cacert=/run/buildkit/tls/ca.pem
-            cert=/run/buildkit/tls/client.pem
-            key=/run/buildkit/tls/client.key
+          source_path: .
+          report_path: ${{ runner.temp }}/commons-gitleaks-${{ github.job }}.json
+          policy_profile: event-range
+          findings_gate: step
+      - name: Set up Buildx on the private BuildKit service
+        uses: javaDevJT/actions-commons/actions/setup-private-buildkit@main
+        with:
+          profile: remote-tls
       - name: Prepare local OCI candidate
         id: container_security_pr
         shell: bash
@@ -64,7 +63,7 @@ jobs:
         run: bash .github/actions/container-security/container-security.sh prepare
       - name: Build pull request image without registry credentials
         id: container_build_pr
-        uses: docker/build-push-action@v7
+        uses: javaDevJT/actions-commons/actions/build-image@main
         with:
           platforms: linux/amd64
           outputs: ${{ steps.container_security_pr.outputs.exporter }}
@@ -76,8 +75,10 @@ jobs:
           pull: true
           push: false
       - name: Generate SBOM and enforce High/Critical vulnerability gate
-        uses: ./.github/actions/container-security
+        uses: javaDevJT/actions-commons/actions/container-security@main
         with:
+          phase: scan
+          profile: anchore-syft-0.24.4-grype-7.4.3-upload-7.0.2
           image: ${{ steps.container_security_pr.outputs.archive }}
           platforms: "linux/amd64"
           report-directory: ${{ runner.temp }}/container-security/pr
@@ -118,7 +119,12 @@ jobs:
           fetch-depth: 0
 
       - name: Scan source for secrets with Gitleaks
-        uses: ./.github/actions/gitleaks
+        uses: javaDevJT/actions-commons/actions/gitleaks@main
+        with:
+          source_path: .
+          report_path: ${{ runner.temp }}/commons-gitleaks-${{ github.job }}.json
+          policy_profile: event-range
+          findings_gate: step
       - name: Log in to Docker Hub
         if: ${{ github.repository == 'javaDevJT/dockerized-imap-sync' && (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -167,7 +173,7 @@ jobs:
         run: bash .github/actions/container-security/container-security.sh prepare
       - name: Build and push image
         id: container_build_1
-        uses: docker/build-push-action@v7
+        uses: javaDevJT/actions-commons/actions/build-image@main
         with:
           platforms: linux/amd64
           outputs: ${{ steps.container_security_1.outputs.exporter }}
@@ -182,8 +188,10 @@ jobs:
           tags: ${{ steps.container_security_1.outputs.repository }}
           labels: ${{ steps.meta.outputs.labels }}
       - name: Generate SBOM and enforce High/Critical vulnerability gate
-        uses: ./.github/actions/container-security
+        uses: javaDevJT/actions-commons/actions/container-security@main
         with:
+          phase: scan
+          profile: anchore-syft-0.24.4-grype-7.4.3-upload-7.0.2
           image: registry:${{ steps.container_security_1.outputs.repository }}@${{ steps.container_build_1.outputs.digest }}
           platforms: "linux/amd64"
           report-directory: ${{ runner.temp }}/container-security/build-1
