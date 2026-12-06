@@ -44,7 +44,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Scan source for secrets with Gitleaks
-        uses: javaDevJT/actions-commons/actions/gitleaks@82345484cd00dd7ea47d89d3d770f57e4b0a68ac
+        uses: javaDevJT/actions-commons/actions/gitleaks@main
         with:
           source_path: .
           report_path: ${{ runner.temp }}/commons-gitleaks-${{ github.job }}.json
@@ -75,7 +75,7 @@ jobs:
           pull: true
           push: false
       - name: Generate SBOM and enforce High/Critical vulnerability gate
-        uses: javaDevJT/actions-commons/actions/container-security@82345484cd00dd7ea47d89d3d770f57e4b0a68ac
+        uses: javaDevJT/actions-commons/actions/container-security@main
         with:
           phase: scan
           profile: anchore-syft-0.24.4-grype-7.4.3-upload-7.0.2
@@ -119,7 +119,7 @@ jobs:
           fetch-depth: 0
 
       - name: Scan source for secrets with Gitleaks
-        uses: javaDevJT/actions-commons/actions/gitleaks@82345484cd00dd7ea47d89d3d770f57e4b0a68ac
+        uses: javaDevJT/actions-commons/actions/gitleaks@main
         with:
           source_path: .
           report_path: ${{ runner.temp }}/commons-gitleaks-${{ github.job }}.json
@@ -188,7 +188,7 @@ jobs:
           tags: ${{ steps.container_security_1.outputs.repository }}
           labels: ${{ steps.meta.outputs.labels }}
       - name: Generate SBOM and enforce High/Critical vulnerability gate
-        uses: javaDevJT/actions-commons/actions/container-security@82345484cd00dd7ea47d89d3d770f57e4b0a68ac
+        uses: javaDevJT/actions-commons/actions/container-security@main
         with:
           phase: scan
           profile: anchore-syft-0.24.4-grype-7.4.3-upload-7.0.2
