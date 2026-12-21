@@ -177,9 +177,9 @@ jobs:
         with:
           platforms: linux/amd64
           outputs: ${{ steps.container_security_1.outputs.exporter }}
+          # Leave room on the publisher volume for the registry scan database.
           cache-from: |
             type=local,src=${{ steps.ci_disk_cache_1.outputs.from }}
-          cache-to: ${{ steps.ci_disk_cache_1.outputs.to && format('type=local,dest={0},mode=max,ignore-error=true', steps.ci_disk_cache_1.outputs.to) || '' }}
           context: .
           build-args: |
             QB_SOURCE_COMMIT=${{ github.sha }}
