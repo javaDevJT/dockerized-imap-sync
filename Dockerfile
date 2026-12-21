@@ -25,12 +25,11 @@ RUN abuild-keygen -a -n \
     && cd /src/telemetry-python \
     && REPODEST=/packages abuild -F -r -K \
     && cp /packages/*/*/imap-telemetry-python-*.apk /imap-telemetry-python.apk \
-    && python3 -c 'import sys, sysconfig; assert sys.version_info[:3] == (3, 14, 10); assert sysconfig.get_config_var("SOABI").startswith("cpython-314-")' \
-    && PYTHONHOME=/src/telemetry-python/pkg/imap-telemetry-python/usr/lib/imap-telemetry-python \
-       PYTHONPATH=/usr/lib/python3.14/site-packages \
-       LD_LIBRARY_PATH=/src/telemetry-python/pkg/imap-telemetry-python/usr/lib/imap-telemetry-python/lib \
-       PATH="/src/telemetry-python/pkg/imap-telemetry-python/usr/lib/imap-telemetry-python/bin:$PATH" \
-       python3 -m pip install --no-cache-dir --no-compile --require-hashes \
+    && export PYTHONHOME=/src/telemetry-python/pkg/imap-telemetry-python/usr/lib/imap-telemetry-python \
+    && export LD_LIBRARY_PATH="$PYTHONHOME/lib" PATH="$PYTHONHOME/bin:$PATH" \
+    && "$PYTHONHOME/bin/python3" -c 'import sys, sysconfig; assert sys.version_info[:3] == (3, 14, 10); assert sysconfig.get_config_var("SOABI").startswith("cpython-314-")' \
+    && PYTHONPATH=/usr/lib/python3.14/site-packages \
+       "$PYTHONHOME/bin/python3" -m pip install --no-cache-dir --no-compile --require-hashes \
         --target /python-packages -r /src/requirements.lock
 
 FROM ${ALPINE_IMAGE}
