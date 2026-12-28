@@ -12,9 +12,10 @@ RUN tar -xzf /tmp/imapsync.tar.gz -C /tmp \
 
 FROM ${ALPINE_IMAGE} AS zlib-build
 
-RUN apk add --no-cache alpine-sdk python3 py3-pip
+RUN apk add --no-cache alpine-sdk
 WORKDIR /src/zlib-ng-compat
 COPY packaging/ telemetry/requirements.lock /src/
+# Bootstrap pip in the builder after packaging the telemetry runtime APK.
 RUN abuild-keygen -a -n \
     && cp /root/.config/abuild/*.rsa.pub /etc/apk/keys/ \
     && REPODEST=/packages abuild -F -r \
@@ -28,8 +29,8 @@ RUN abuild-keygen -a -n \
     && export PYTHONHOME=/src/telemetry-python/pkg/imap-telemetry-python/usr/lib/imap-telemetry-python \
     && export LD_LIBRARY_PATH="$PYTHONHOME/lib" PATH="$PYTHONHOME/bin:$PATH" \
     && "$PYTHONHOME/bin/python3" -c 'import sys, sysconfig; assert sys.version_info[:3] == (3, 14, 10); assert sysconfig.get_config_var("SOABI").startswith("cpython-314-")' \
-    && PYTHONPATH=/usr/lib/python3.14/site-packages \
-       "$PYTHONHOME/bin/python3" -m pip install --no-cache-dir --no-compile --require-hashes \
+    && "$PYTHONHOME/bin/python3" -m ensurepip \
+    && "$PYTHONHOME/bin/python3" -m pip install --no-cache-dir --no-compile --require-hashes \
         --target /python-packages -r /src/requirements.lock
 
 FROM ${ALPINE_IMAGE}
