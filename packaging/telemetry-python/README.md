@@ -16,6 +16,11 @@ Alpine's `python3` package, and it does not install that package or SQLite
 libraries into the final image.
 It also omits development headers, uncompressed man pages, and bytecode caches
 from this runtime APK.
+
+After creating the APK, the image builder uses the private interpreter's
+bundled `ensurepip` to install pip into the builder's copy of Python. That pip
+installs the hash-locked OpenTelemetry dependencies for the final image.
+
 The build fails if SQLite modules or packages appear, while the final image
 checks that Python's stdin `-` mode and the locked OpenTelemetry SDK imports
 work.
